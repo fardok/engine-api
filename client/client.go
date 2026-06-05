@@ -33,7 +33,8 @@ type Client struct {
 // Use DOCKER_HOST to set the url to the docker server.
 // Use DOCKER_API_VERSION to set the version of the API to reach, leave empty for latest.
 // Use DOCKER_CERT_PATH to load the tls certificates from.
-// Use DOCKER_TLS_VERIFY to enable or disable TLS verification, off by default.
+// Use DOCKER_TLS_VERIFY to enable or disable TLS verification, on by default
+// when DOCKER_CERT_PATH is set.
 func NewEnvClient() (*Client, error) {
 	var client *http.Client
 	if dockerCertPath := os.Getenv("DOCKER_CERT_PATH"); dockerCertPath != "" {
@@ -41,7 +42,7 @@ func NewEnvClient() (*Client, error) {
 			CAFile:             filepath.Join(dockerCertPath, "ca.pem"),
 			CertFile:           filepath.Join(dockerCertPath, "cert.pem"),
 			KeyFile:            filepath.Join(dockerCertPath, "key.pem"),
-			InsecureSkipVerify: os.Getenv("DOCKER_TLS_VERIFY") == "",
+			InsecureSkipVerify: os.Getenv("DOCKER_TLS_VERIFY") == "0",
 		}
 		tlsc, err := tlsconfig.Client(options)
 		if err != nil {
