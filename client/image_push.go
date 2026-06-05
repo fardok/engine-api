@@ -19,15 +19,17 @@ func (cli *Client) ImagePush(ctx context.Context, options types.ImagePushOptions
 	query.Set("tag", options.Tag)
 
 	resp, err := cli.tryImagePush(ctx, options.ImageID, query, options.RegistryAuth)
-	if resp.statusCode == http.StatusUnauthorized {
-		newAuthHeader, privilegeErr := privilegeFunc()
-		if privilegeErr != nil {
-			return nil, privilegeErr
-		}
-		resp, err = cli.tryImagePush(ctx, options.ImageID, query, newAuthHeader)
-	}
 	if err != nil {
-		return nil, err
+		if resp != nil && resp.statusCode == http.StatusUnauthorized {
+			newAuthHeader, privilegeErr := privilegeFunc()
+			if privilegeErr != nil {
+				return nil, privilegeErr
+			}
+			resp, err = cli.tryImagePush(ctx, options.ImageID, query, newAuthHeader)
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	return resp.body, nil
 }

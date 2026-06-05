@@ -17,15 +17,17 @@ func (cli *Client) ImageSearch(options types.ImageSearchOptions, privilegeFunc R
 	query.Set("term", options.Term)
 
 	resp, err := cli.tryImageSearch(query, options.RegistryAuth)
-	if resp.statusCode == http.StatusUnauthorized {
-		newAuthHeader, privilegeErr := privilegeFunc()
-		if privilegeErr != nil {
-			return results, privilegeErr
-		}
-		resp, err = cli.tryImageSearch(query, newAuthHeader)
-	}
 	if err != nil {
-		return results, err
+		if resp != nil && resp.statusCode == http.StatusUnauthorized {
+			newAuthHeader, privilegeErr := privilegeFunc()
+			if privilegeErr != nil {
+				return results, privilegeErr
+			}
+			resp, err = cli.tryImageSearch(query, newAuthHeader)
+		}
+		if err != nil {
+			return results, err
+		}
 	}
 
 	err = json.NewDecoder(resp.body).Decode(&results)
