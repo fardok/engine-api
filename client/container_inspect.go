@@ -14,7 +14,7 @@ import (
 func (cli *Client) ContainerInspect(containerID string) (types.ContainerJSON, error) {
 	serverResp, err := cli.get("/containers/"+containerID+"/json", nil, nil)
 	if err != nil {
-		if serverResp.statusCode == http.StatusNotFound {
+		if serverResp != nil && serverResp.statusCode == http.StatusNotFound {
 			return types.ContainerJSON{}, containerNotFoundError{containerID}
 		}
 		return types.ContainerJSON{}, err
@@ -34,7 +34,7 @@ func (cli *Client) ContainerInspectWithRaw(containerID string, getSize bool) (ty
 	}
 	serverResp, err := cli.get("/containers/"+containerID+"/json", query, nil)
 	if err != nil {
-		if serverResp.statusCode == http.StatusNotFound {
+		if serverResp != nil && serverResp.statusCode == http.StatusNotFound {
 			return types.ContainerJSON{}, nil, containerNotFoundError{containerID}
 		}
 		return types.ContainerJSON{}, nil, err

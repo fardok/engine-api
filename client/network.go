@@ -18,7 +18,7 @@ func (cli *Client) NetworkCreate(options types.NetworkCreate) (types.NetworkCrea
 		return response, err
 	}
 
-	json.NewDecoder(serverResp.body).Decode(&response)
+	err = json.NewDecoder(serverResp.body).Decode(&response)
 	ensureReaderClosed(serverResp)
 	return response, err
 }
@@ -75,7 +75,7 @@ func (cli *Client) NetworkInspect(networkID string) (types.NetworkResource, erro
 	var networkResource types.NetworkResource
 	resp, err := cli.get("/networks/"+networkID, nil, nil)
 	if err != nil {
-		if resp.statusCode == http.StatusNotFound {
+		if resp != nil && resp.statusCode == http.StatusNotFound {
 			return networkResource, networkNotFoundError{networkID}
 		}
 		return networkResource, err

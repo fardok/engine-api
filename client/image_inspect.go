@@ -18,7 +18,7 @@ func (cli *Client) ImageInspectWithRaw(imageID string, getSize bool) (types.Imag
 	}
 	serverResp, err := cli.get("/images/"+imageID+"/json", query, nil)
 	if err != nil {
-		if serverResp.statusCode == http.StatusNotFound {
+		if serverResp != nil && serverResp.statusCode == http.StatusNotFound {
 			return types.ImageInspect{}, nil, imageNotFoundError{imageID}
 		}
 		return types.ImageInspect{}, nil, err

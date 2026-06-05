@@ -67,7 +67,12 @@ func (cli *Client) postHijacked(path string, query url.Values, body interface{},
 	defer clientconn.Close()
 
 	// Server hijacks the connection, error 'connection closed' expected
-	clientconn.Do(req)
+	resp, err := clientconn.Do(req)
+	if err != nil && resp == nil {
+		// If both the response and error indicate a failure before hijacking,
+		// propagate the error.
+		return types.HijackedResponse{}, err
+	}
 
 	rwc, br := clientconn.Hijack()
 

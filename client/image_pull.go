@@ -22,15 +22,17 @@ func (cli *Client) ImagePull(ctx context.Context, options types.ImagePullOptions
 	}
 
 	resp, err := cli.tryImageCreate(ctx, query, options.RegistryAuth)
-	if resp.statusCode == http.StatusUnauthorized {
-		newAuthHeader, privilegeErr := privilegeFunc()
-		if privilegeErr != nil {
-			return nil, privilegeErr
-		}
-		resp, err = cli.tryImageCreate(ctx, query, newAuthHeader)
-	}
 	if err != nil {
-		return nil, err
+		if resp != nil && resp.statusCode == http.StatusUnauthorized {
+			newAuthHeader, privilegeErr := privilegeFunc()
+			if privilegeErr != nil {
+				return nil, privilegeErr
+			}
+			resp, err = cli.tryImageCreate(ctx, query, newAuthHeader)
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	return resp.body, nil
 }
